@@ -2,10 +2,11 @@
 {% block title %}Мое избранное{% endblock %}
 
 {% block content %}
-<h2 class="mb-4">Мое избранное ❤️</h2>
+<h2 class="mb-4">Мое избранное</h2>
 
 <div class="row">
     {% for item in saved_items %}
+    {% if item.vibe %}
     <div class="col-md-4 mb-4">
         <!-- Обрати внимание: мы обращаемся к item.vibe, так как item - это запись из таблицы SavedVibe -->
         <div class="card vibe-card shadow-sm">
@@ -40,6 +41,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
     {% else %}
     <div class="col-12">
         <p class="text-muted">Вы пока ничего не сохранили. Ловите вайбы на главной странице!</p>

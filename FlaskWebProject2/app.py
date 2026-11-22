@@ -17,12 +17,16 @@ from datetime import date
 import os
 from werkzeug.utils import secure_filename
 from flask import current_app
+from dotenv import load_dotenv
 
-
+load_dotenv() # Загружаем переменные из файла .env
 
 app = Flask(__name__)
+# Берем ключ из переменной окружения. Если её нет, берем дефолтный (для локальной разработки)
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'default-dev-key')
+app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///newflask.db'
-app.secret_key = 'super_secret_key'
+app.secret_key = os.getenv("SECRET_KEY")
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['SESSION_COOKIE_SECURE'] = False
 db = SQLAlchemy(app)
@@ -36,7 +40,9 @@ login_manager.login_message_category = 'warning'
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    # Было: return User.query.get(int(user_id))
+    # Стало (современный метод):
+    return db.session.get(User, int(user_id))
 
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -101,33 +107,7 @@ def l():
         return render_template("index.html", vibes=daily_vibes)
 @app.route("/greet", methods=["GET","POST"])  
 def greet():
-    #username = request.form["name"]  # Получаем данные из формы
-    #if request.method == "POST":
-        # 1. Получаем данные из формы безопасно
-        #name = request.form.get("name", "")
-        # 2. Сохраняем имя в session, чтобы оно не потерялось при редиректе
-        #session['username'] = name
-        
-        # 3. ВОТ ГЛАВНЫЙ ФИКС: делаем редирект вместо render_template
-        #return redirect(url_for('greet'))
-
-    # Этот код сработает только при GET-запросе (в том числе после редиректа)
-    # Берем имя из session. Если там пусто, пишем "Гость"
-    #username = session.get('username', 'Гость')
     return render_template("begin.html")  # Возвращаем ответ
-
-#@app.route("/post/<int:post_id>")
-#def post_detail(post_id):
-    #post = Post.query.get_or_404(post_id) # get_or_404 защищает от несуществующих id
-    #return render_template('post_detail.html', post=post)
-
-#@app.route("/post/<int:post_id>/delete", methods=['POST'])
-#def delete_post(post_id):
-    #post = Post.query.get_or_404(post_id)
-    #db.session.delete(post)
-    #db.session.commit()
-    #flash('Пост удален', 'info')
-    #return redirect(url_for('posts'))
 @app.route("/index")
 @login_required
 def index():
@@ -240,32 +220,6 @@ def logout():
     flash('Вы вышли из системы.', 'info')
     return redirect(url_for('index'))
 
-#@app.route("/posts")
-#@login_required  # <--- Добавляем защиту, чтобы анонимы не зашли
-#def posts():
-    # Фильтруем: только посты текущего пользователя
-    #posts = Post.query.filter_by(user_id=current_user.id).order_by(Post.created_at.desc()).all() 
-    #return render_template('posts.html', posts=posts)
-
-#@app.route('/create', methods=['GET', 'POST'])
-#@login_required  # <--- ВОТ ЭТА МАГИЯ. Без входа сюда не пустит
-#def create():
-    #if request.method == 'POST':
-        #title = request.form['title']
-        #text = request.form['text']
-        # Привязываем пост к текущему пользователю:
-        #post = Post(text=text, title=title, user_id=current_user.id) 
-       
-        #try:
-            #db.session.add(post)
-            #db.session.commit()
-            #flash('Пост успешно создан!', 'success')
-            #return redirect(url_for('posts'))
-        #except Exception as e:
-            #flash(f'Ошибка: {e}', 'danger')
-            #return redirect(url_for('create'))
-    #else:
-        #return render_template('create.html')
 @app.route("/favorites")
 @login_required
 def favorites():
@@ -308,9 +262,15 @@ def delete_vibe(vibe_id):
         return redirect(url_for('index'))
         
     vibe = Vibe.query.get_or_404(vibe_id)
+    
+    # 1. Сначала удаляем все связи этого вайба с избранным у пользователей
+    SavedVibe.query.filter_by(vibe_id=vibe.id).delete()
+    
+    # 2. Теперь удаляем сам вайб
     db.session.delete(vibe)
     db.session.commit()
-    flash('Вайб удален из базы', 'success')
+    
+    flash('Вайб и его сохранения удалены из базы', 'success')
     return redirect(url_for('index'))
 
 @app.route("/vibe/<int:vibe_id>")
