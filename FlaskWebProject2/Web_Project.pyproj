@@ -7,7 +7,7 @@
     <ProjectHome>
     </ProjectHome>
     <ProjectTypeGuids>{789894c7-04a9-4a11-a6b5-3f4435165112};{1b580a1a-fdb3-4b32-83e1-6407eb2722e6};{349c5851-65df-11da-9384-00065b846f21};{888888a0-9f3d-457c-b088-3a5042f75d52}</ProjectTypeGuids>
-    <StartupFile>app.py</StartupFile>
+    <StartupFile>run.py</StartupFile>
     <SearchPath>
     </SearchPath>
     <WorkingDirectory>.</WorkingDirectory>
@@ -19,6 +19,7 @@
     <RootNamespace>FlaskWebProject2</RootNamespace>
     <InterpreterId>MSBuild|env1|$(MSBuildProjectFullPath)</InterpreterId>
     <SuppressPackageInstallationPrompt>True</SuppressPackageInstallationPrompt>
+    <TestFramework>Pytest</TestFramework>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
     <DebugSymbols>true</DebugSymbols>
@@ -29,10 +30,34 @@
     <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="app.py" />
+    <Compile Include="app\forms.py" />
+    <Compile Include="app\models.py" />
+    <Compile Include="app\routes\admin.py" />
+    <Compile Include="app\routes\auth.py" />
+    <Compile Include="app\routes\main.py" />
+    <Compile Include="app\__init__.py" />
+    <Compile Include="config.py" />
+    <Compile Include="run.py" />
+    <Compile Include="tests\conftest.py" />
+    <Compile Include="tests\test_auth.py" />
+    <Compile Include="tests\test_routes.py" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".env" />
+    <Content Include="app\static\css\main.css" />
+    <Content Include="app\static\uploads\images\20261026_161548.jpg" />
+    <Content Include="app\static\uploads\images\20261026_161653.jpg" />
+    <Content Include="app\templates\add_vibe.html" />
+    <Content Include="app\templates\base.html" />
+    <Content Include="app\templates\begin.html" />
+    <Content Include="app\templates\create.html" />
+    <Content Include="app\templates\favorites.html" />
+    <Content Include="app\templates\form.html" />
+    <Content Include="app\templates\index.html" />
+    <Content Include="app\templates\login.html" />
+    <Content Include="app\templates\posts.html" />
+    <Content Include="app\templates\register.html" />
+    <Content Include="app\templates\vibe_detail.html" />
     <Content Include="bootstrap\.vs\bootstrap\FileContentIndex\38c8bbbc-4243-451c-9623-fc0d306e71c5.vsidx" />
     <Content Include="bootstrap\.vs\bootstrap\v18\.wsuo" />
     <Content Include="bootstrap\.vs\bootstrap\v18\DocumentLayout.json" />
@@ -108,6 +133,12 @@
     </Interpreter>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="app\routes\" />
+    <Folder Include="app\static\" />
+    <Folder Include="app\static\css\" />
+    <Folder Include="app\static\uploads\" />
+    <Folder Include="app\static\uploads\images\" />
+    <Folder Include="app\templates\" />
     <Folder Include="bootstrap\" />
     <Folder Include="bootstrap\.vs\" />
     <Folder Include="bootstrap\.vs\bootstrap\" />
@@ -115,6 +146,8 @@
     <Folder Include="bootstrap\.vs\bootstrap\v18\" />
     <Folder Include="bootstrap\css\" />
     <Folder Include="bootstrap\js\" />
+    <Folder Include="app\" />
+    <Folder Include="tests\" />
     <Folder Include="static\" />
     <Folder Include="static\css\" />
     <Folder Include="static\uploads\" />

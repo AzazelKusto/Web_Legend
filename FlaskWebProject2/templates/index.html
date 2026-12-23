@@ -9,7 +9,7 @@
     {% for vibe in vibes %}
     <div class="col-md-4 mb-4">
         <div class="card vibe-card shadow-sm">
-
+        
             <!-- 1. Делаем ссылку растянутой на всю карточку -->
             <!-- Куда вести пользователя? Пока поставим заглушку href="#" -->
             <a href="{{ url_for('vibe_detail', vibe_id=vibe.id) }}" class="stretched-link"></a>
@@ -36,12 +36,18 @@
                 <small class="text-muted">{{ vibe.created_at.strftime('%d.%m.%Y') }}</small>
 
                 <!-- Форма для сохранения -->
-                <form action="{{ url_for('save_vibe', vibe_id=vibe.id) }}" method="POST">
+                {% if vibe.id in saved_ids %}
+                <form action="{{ url_for('main.save_vibe', vibe_id=vibe.id) }}" method="POST">
+                    <button type="submit" class="btn btn-sm btn-success" disabled>✓ В избранном</button>
+                </form>
+                {% else %}
+                <form action="{{ url_for('main.save_vibe', vibe_id=vibe.id) }}" method="POST">
                     <button type="submit" class="btn btn-sm btn-outline-danger">❤️ В избранное</button>
                 </form>
+                {% endif %}
 
                 {% if current_user.is_authenticated and current_user.username == 'admin' %}
-                <form action="{{ url_for('delete_vibe', vibe_id=vibe.id) }}" method="POST" class="ms-2">
+                <form action="{{ url_for('admin.delete_vibe', vibe_id=vibe.id) }}" method="POST" class="ms-2">
                     <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить этот вайб?');">Удалить</button>
                 </form>
                 {% endif %}

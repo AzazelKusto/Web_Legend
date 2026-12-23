@@ -17,21 +17,21 @@
             </a>
 
             <ul class="nav col-12 col-md-auto mb-2 justify-content-center mb-md-0">
-                <li><a href="{{url_for('greet')}}" class="nav-link px-2 link-secondary">Главная</a></li>
-                <li><a href="{{url_for('index')}}" class="nav-link px-2 link-dark">Твой вайб</a></li>
-                <li><a href="{{ url_for('favorites') }}" class="nav-link px-2 link-dark">Мое избранное ❤️</a></li>
+                <li><a href="{{url_for('main.greet')}}" class="nav-link px-2 link-secondary">Главная</a></li>
+                <li><a href="{{url_for('main.index')}}" class="nav-link px-2 link-dark">Твой вайб</a></li>
+                <li><a href="{{ url_for('main.favorites') }}" class="nav-link px-2 link-dark">Мое избранное ❤️</a></li>
                 {% if current_user.is_authenticated and current_user.username == 'admin' %}
-                <li><a href="{{ url_for('add_vibe') }}" class="nav-link px-2 link-dark">+ Добавить вайб</a></li>
+                <li><a href="{{ url_for('admin.add_vibe') }}" class="nav-link px-2 link-dark">+ Добавить вайб</a></li>
                 {% endif %}
             </ul>
             
             <div class="col-md-3 text-end">
                 {% if current_user.is_authenticated %}
                 <span class="me-3 fw-bold">{{ current_user.username }}</span>
-                <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">Выйти</a>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger">Выйти</a>
                 {% else %}
-                <a href="{{ url_for('login') }}" class="btn btn-outline-primary me-2">Войти</a>
-                <a href="{{ url_for('register') }}" class="btn btn-primary">Зарегистрироваться</a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary me-2">Войти</a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Зарегистрироваться</a>
                 {% endif %}
             </div>
         </header>
