@@ -26,7 +26,7 @@ def index():
         "index.html",
         vibes=daily_vibes,
         saved_ids=saved_ids,
-        )
+    )
 @main_bp.route("/greet", methods=["GET","POST"])  
 def greet():
     return render_template("begin.html")  # Возвращаем ответ

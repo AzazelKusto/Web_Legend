@@ -50,12 +50,9 @@
     <Content Include="app\templates\add_vibe.html" />
     <Content Include="app\templates\base.html" />
     <Content Include="app\templates\begin.html" />
-    <Content Include="app\templates\create.html" />
     <Content Include="app\templates\favorites.html" />
-    <Content Include="app\templates\form.html" />
     <Content Include="app\templates\index.html" />
     <Content Include="app\templates\login.html" />
-    <Content Include="app\templates\posts.html" />
     <Content Include="app\templates\register.html" />
     <Content Include="app\templates\vibe_detail.html" />
     <Content Include="bootstrap\.vs\bootstrap\FileContentIndex\38c8bbbc-4243-451c-9623-fc0d306e71c5.vsidx" />
@@ -109,17 +106,6 @@
     <Content Include="bootstrap\js\bootstrap.min.js.map" />
     <Content Include="requirements.txt" />
     <Content Include="static\css\main.css" />
-    <Content Include="templates\add_vibe.html" />
-    <Content Include="templates\base.html" />
-    <Content Include="templates\begin.html" />
-    <Content Include="templates\create.html" />
-    <Content Include="templates\favorites.html" />
-    <Content Include="templates\form.html" />
-    <Content Include="templates\index.html" />
-    <Content Include="templates\login.html" />
-    <Content Include="templates\posts.html" />
-    <Content Include="templates\vibe_detail.html" />
-    <Content Include="templates\register.html" />
   </ItemGroup>
   <ItemGroup>
     <Interpreter Include="env\">
@@ -152,7 +138,6 @@
     <Folder Include="static\css\" />
     <Folder Include="static\uploads\" />
     <Folder Include="static\uploads\images\" />
-    <Folder Include="templates\" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.Web.targets" />
   <!-- Specify pre- and post-build commands in the BeforeBuild and 

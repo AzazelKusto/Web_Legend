@@ -36,9 +36,15 @@
                 <small class="text-muted">{{ vibe.created_at.strftime('%d.%m.%Y') }}</small>
 
                 <!-- Форма для сохранения -->
+                {% if vibe.id in saved_ids %}
+                <form action="{{ url_for('main.save_vibe', vibe_id=vibe.id) }}" method="POST">
+                    <button type="submit" class="btn btn-sm btn-success" disabled>✓ В избранном</button>
+                </form>
+                {% else %}
                 <form action="{{ url_for('main.save_vibe', vibe_id=vibe.id) }}" method="POST">
                     <button type="submit" class="btn btn-sm btn-outline-danger">❤️ В избранное</button>
                 </form>
+                {% endif %}
 
                 {% if current_user.is_authenticated and current_user.username == 'admin' %}
                 <form action="{{ url_for('admin.delete_vibe', vibe_id=vibe.id) }}" method="POST" class="ms-2">

@@ -10,6 +10,8 @@ class Config:
     SESSION_COOKIE_SECURE = False
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     MAX_CONTENT_LENGTH = 50 * 1024 * 1024
+    TEMPLATES_AUTO_RELOAD = True
+
 
 class TestConfig:
     SECRET_KEY = os.getenv('SECRET_KEY_TESTS', 'default-dev-key')

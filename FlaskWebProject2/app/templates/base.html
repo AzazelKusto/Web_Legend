@@ -24,7 +24,7 @@
                 <li><a href="{{ url_for('admin.add_vibe') }}" class="nav-link px-2 link-dark">+ Добавить вайб</a></li>
                 {% endif %}
             </ul>
-            
+
             <div class="col-md-3 text-end">
                 {% if current_user.is_authenticated %}
                 <span class="me-3 fw-bold">{{ current_user.username }}</span>
