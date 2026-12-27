@@ -15,7 +15,7 @@ def test_login_page_access(client):
 def test_access(client):
     data = {
         'username': 'testuser',
-        'email': 'test@example.com',
+        'email': 'teror@1gmail.com',
         'password': 'password123',
         'confirm': 'password123'
     }

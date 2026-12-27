@@ -17,8 +17,9 @@
             </a>
 
             <ul class="nav col-12 col-md-auto mb-2 justify-content-center mb-md-0">
-                <li><a href="{{url_for('main.greet')}}" class="nav-link px-2 link-secondary">Главная</a></li>
+                <li><a href="{{url_for('main.greet')}}" class="nav-link px-2 link-dark">Главная</a></li>
                 <li><a href="{{url_for('main.index')}}" class="nav-link px-2 link-dark">Твой вайб</a></li>
+                <li><a href="{{url_for('main.archive')}}" class="nav-link px-2 link-dark">Архив</a></li>
                 <li><a href="{{ url_for('main.favorites') }}" class="nav-link px-2 link-dark">Мое избранное ❤️</a></li>
                 {% if current_user.is_authenticated and current_user.username == 'admin' %}
                 <li><a href="{{ url_for('admin.add_vibe') }}" class="nav-link px-2 link-dark">+ Добавить вайб</a></li>

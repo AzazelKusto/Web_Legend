@@ -3,7 +3,7 @@ from flask_login import current_user, login_required, login_user, logout_user
 from app import db
 from app.models import User
 from app.forms import RegisterForm, LoginForm
-
+from email_validator import validate_email, EmailNotValidError
 
 
 auth_bp = Blueprint('auth', __name__)
@@ -17,10 +17,17 @@ def register():
     if form.validate_on_submit():
         # 1. Проверяем EMAIL
         user_email = User.query.filter_by(email=form.email.data).first()
+        email_user = form.email.data
         if user_email:
             flash('Этот email уже занят', 'danger')
             return redirect(url_for('auth.register'))
-            
+        
+        else:
+            try:
+                validate_email(email_user, check_deliverability=False)
+            except EmailNotValidError as error:
+                flash('Некорректный email', 'danger')
+                return redirect(url_for('auth.register'))
         # 2. Проверяем USERNAME (ВОТ ЭТОГО НЕ ХВАТАЛО)
         user_name = User.query.filter_by(username=form.username.data).first()
         if user_name:

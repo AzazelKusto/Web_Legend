@@ -5,17 +5,17 @@
 <h2 class="mb-4">Мое избранное</h2>
 
 <div class="row">
-    {% for item in saved_items %}
+    {% for item in saved_items.items %}
     {% if item.vibe %}
     <div class="col-md-4 mb-4">
-        <!-- Обрати внимание: мы обращаемся к item.vibe, так как item - это запись из таблицы SavedVibe -->
         <div class="card vibe-card shadow-sm">
-            <a href="{{ url_for('main.vibe_detail', vibe_id=item.vibe_id, saved_id=item.saved_id) }}" class="stretched-link"></a>
+            <a href="{{ url_for('main.vibe_detail', vibe_id=item.vibe_id) }}" class="stretched-link"></a>
+
             <div class="vibe-media-container">
                 {% if item.vibe.video_url %}
                 <iframe src="{{ item.vibe.video_url }}" allowfullscreen></iframe>
                 {% elif item.vibe.image_url %}
-                <img src="{{ item.vibe.image_url }}" class="card-img-top" style="object-fit: cover; height: 200px;">
+                <img src="{{ item.vibe.image_url }}" alt="{{ item.vibe.title }}">
                 {% else %}
                 <div class="d-flex align-items-center justify-content-center h-100 text-muted">
                     📝 Только текст
@@ -29,15 +29,12 @@
                 <p class="card-text text-muted vibe-text">{{ item.vibe.text }}</p>
             </div>
 
-            <div class="card-footer bg-white border-0" style="position: relative; z-index: 2;">
-                <!-- Кнопка удаления из избранного -->
-                <div class="card-footer bg-white border-top-0 mt-auto d-flex justify-content-between align-items-center position-relative" style="z-index: 2;">
-                    <small class="text-muted">{{ item.vibe.created_at.strftime('%d.%m.%Y') }}</small>
+            <div class="card-footer bg-white border-top-0 mt-auto d-flex justify-content-between align-items-center position-relative" style="z-index: 2;">
+                <small class="text-muted">{{ item.vibe.created_at.strftime('%d.%m.%Y') }}</small>
 
-                    <form action="{{ url_for('main.remove_favorite', saved_id=item.id) }}" method="POST">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">Убрать из избранного</button>
-                    </form>
-                </div>
+                <form action="{{ url_for('main.remove_favorite', saved_id=item.id) }}" method="POST">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Убрать из избранного</button>
+                </form>
             </div>
         </div>
     </div>
@@ -48,4 +45,35 @@
     </div>
     {% endfor %}
 </div>
+
+{# ✅ ПАГИНАЦИЯ ВЫНЕСЕНА ИЗ ЦИКЛА #}
+{% if saved_items.pages > 1 %}
+<nav aria-label="Пагинация избранного" class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if not saved_items.has_prev %}disabled{% endif %}">
+            <a class="page-link"
+               href="{{ url_for('main.favorites', page=saved_items.prev_num) if saved_items.has_prev else '#' }}">
+                ← Назад
+            </a>
+        </li>
+
+        {% for p in saved_items.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if p %}
+        <li class="page-item {% if p == saved_items.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('main.favorites', page=p) }}">{{ p }}</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% endif %}
+        {% endfor %}
+
+        <li class="page-item {% if not saved_items.has_next %}disabled{% endif %}">
+            <a class="page-link"
+               href="{{ url_for('main.favorites', page=saved_items.next_num) if saved_items.has_next else '#' }}">
+                Вперёд →
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
 {% endblock %}

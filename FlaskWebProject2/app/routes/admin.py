@@ -5,6 +5,8 @@ from werkzeug.utils import secure_filename
 import os
 from app import db
 from app.models import Vibe, SavedVibe
+import os
+from flask import current_app
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -59,21 +61,41 @@ def add_vibe():
 @admin_bp.route("/delete_vibe/<int:vibe_id>", methods=["POST"])
 @login_required
 def delete_vibe(vibe_id):
-    if current_user.username != 'admin':
-        flash('У вас нет прав', 'danger')
-        return redirect(url_for('main.index'))
-        
+    # 1. Права администратора
+    if current_user.username != "admin":
+        flash("У вас нет прав", "danger")
+        return redirect(url_for("main.index"))
+
     vibe = Vibe.query.get_or_404(vibe_id)
-    
-    # 1. Сначала удаляем все связи этого вайба с избранным у пользователей
+
+    # 2. Запоминаем URL картинки до удаления записи из БД
+    image_url = vibe.image_url
+
+    # 3. Удаляем связи из избранного у всех пользователей
     SavedVibe.query.filter_by(vibe_id=vibe.id).delete()
-    
-    # 2. Теперь удаляем сам вайб
+
+    # 4. Удаляем сам вайб из БД
     db.session.delete(vibe)
     db.session.commit()
-    
-    flash('Вайб и его сохранения удалены из базы', 'success')
-    return redirect(url_for('main.index'))
+
+    # 5. Удаляем файл с диска, если это локальная загрузка
+    if image_url and image_url.startswith("/static/"):
+        # Проверяем, что этот файл не используется другим вайбом
+        other_uses = Vibe.query.filter_by(image_url=image_url).count()
+
+        if other_uses == 0:
+            relative_path = image_url.lstrip("/")
+            full_path = os.path.join(current_app.root_path, relative_path)
+
+            if os.path.exists(full_path):
+                try:
+                    os.remove(full_path)
+                except OSError as e:
+                    # Не ломаем удаление вайба из-за проблем с файлом
+                    print(f"Не удалось удалить файл {full_path}: {e}")
+
+    flash("Вайб удален", "success")
+    return redirect(url_for("main.index"))
 
 @admin_bp.errorhandler(RequestEntityTooLarge)
 def handle_file_too_large(e):

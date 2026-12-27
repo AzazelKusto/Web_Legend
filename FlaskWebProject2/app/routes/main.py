@@ -1,10 +1,10 @@
-from flask import Blueprint, flash, render_template, redirect, url_for
+from flask import Blueprint, flash, render_template, redirect, request, url_for
 from flask_login import login_required, current_user
 from app import db
 from app.models import Vibe, SavedVibe
 import random
 from datetime import date
-
+from sqlalchemy import or_
 main_bp = Blueprint('main', __name__)
 
 @main_bp.route("/")
@@ -27,6 +27,8 @@ def index():
         vibes=daily_vibes,
         saved_ids=saved_ids,
     )
+
+
 @main_bp.route("/greet", methods=["GET","POST"])  
 def greet():
     return render_template("begin.html")  # Возвращаем ответ
@@ -69,4 +71,48 @@ def favorites():
     # Достаем все сохраненные вайбы текущего пользователя, сортируем по дате (новые сверху)
     # Благодаря relationship в модели SavedVibe, у нас есть доступ к объекту vibe
     saved_items = SavedVibe.query.filter_by(user_id=current_user.id).order_by(SavedVibe.saved_at.desc()).all()
-    return render_template("favorites.html", saved_items=saved_items)
+    # 1. Берём номер страницы из URL, по умолчанию 1
+    page = request.args.get("page", 1, type=int)
+
+    # 2. Делаем пагинированный запрос
+    pagination = SavedVibe.query.filter_by(user_id=current_user.id)\
+        .order_by(SavedVibe.saved_at.desc())\
+        .paginate(page=page, per_page=6, error_out=False)
+    
+    return render_template("favorites.html", saved_items=pagination)
+
+@main_bp.route("/archive", methods=["GET","POST"])  
+@login_required
+def archive():
+    page = request.args.get("page", 1, type=int)
+    category = request.args.get("category")
+    q = request.args.get("q", "").strip()
+
+    query = Vibe.query
+
+    # Фильтр по категории (если выбран)
+    if category:
+        query = query.filter_by(category=category)
+
+    # Поиск по названию и тексту (если введён)
+    if q:
+        like = f"%{q}%"
+        query = query.filter(
+            db.or_(Vibe.title.ilike(like), Vibe.text.ilike(like))
+        )
+
+    pagination = query.order_by(Vibe.created_at.desc())\
+        .paginate(page=page, per_page=6, error_out=False)
+
+    # Уникальные категории для кнопок-фильтров
+    categories = [
+        c[0] for c in db.session.query(Vibe.category).distinct().all() if c[0]
+    ]
+
+    return render_template(
+        "archive.html",
+        vibes=pagination,
+        categories=categories,
+        current_category=category,
+        search_query=q
+    )

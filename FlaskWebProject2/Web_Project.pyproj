@@ -48,6 +48,7 @@
     <Content Include="app\static\uploads\images\20261026_161548.jpg" />
     <Content Include="app\static\uploads\images\20261026_161653.jpg" />
     <Content Include="app\templates\add_vibe.html" />
+    <Content Include="app\templates\archive.html" />
     <Content Include="app\templates\base.html" />
     <Content Include="app\templates\begin.html" />
     <Content Include="app\templates\favorites.html" />
